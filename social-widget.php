@@ -1,31 +1,33 @@
 <?php
 /**
  * Plugin Name: Social Media Widget
- * Plugin URI: http://forums.idontlikethisgame.com/viewforum.php?f=3
- * Description: Adds links to all of your social media and sharing site profiles. Icons come in 3 sizes, 4 icon styles, and 4 animations.
- * Version: 2.5.5
- * Author: Brian Freytag
- * Author URI: http://www.idontlikethisgame.com/
+ * Plugin URI: http://wordpress.org/extend/plugins/social-media-widget/
+ * Description: Adds links to all of your social media and sharing site profiles. Tons of icons come in 3 sizes, 4 icon styles, and 4 animations.
+ * Version: 4.0.9
+ * Author: Noah Kagan
+ * Author URI: https://appsumo.com/search/?tags=wordpress&utm_source=sumo&utm_medium=wp-widget&utm_campaign=social-media-widget
  **/
 
-
 /* Check to see if locations are changed in wp-config */
-if ( !defined('WP_CONTENT_URL') ) {
-	define('SMW_PLUGINPATH',get_option('siteurl').'/wp-content/plugins/'.plugin_basename(dirname(__FILE__)).'/');
-	define('SMW_PLUGINDIR', ABSPATH.'/wp-content/plugins/'.plugin_basename(dirname(__FILE__)).'/');
+define('SMW_PLUGINPATH', plugins_url( '/', __FILE__ ));
+
+if ( ! defined('WP_CONTENT_DIR') ) {
+	define('SMW_PLUGINDIR', ABSPATH . '/wp-content/plugins/' . plugin_basename(dirname(__FILE__)) . '/');
+
 } else {
-	define('SMW_PLUGINPATH',WP_CONTENT_URL.'/plugins/'.plugin_basename(dirname(__FILE__)).'/');
-	define('SMW_PLUGINDIR',WP_CONTENT_DIR.'/plugins/'.plugin_basename(dirname(__FILE__)).'/');
+	define('SMW_PLUGINDIR', WP_CONTENT_DIR . '/plugins/' . plugin_basename(dirname(__FILE__)) . '/');
 }
 
 /* Function for CSS */
 
-function Social_Widget_Scripts(){	
-	$social_widget_path = SMW_PLUGINPATH; 
-?>
-<link rel="stylesheet" type="text/css" href="<?php echo $social_widget_path; ?>social_widget.css" />
-<?php } 
+function Social_Widget_Scripts(){
+	// Respects SSL, css is relative to the current file
+	wp_register_style( 'social-widget', plugins_url('social_widget.css', __FILE__) );
+	wp_enqueue_style( 'social-widget' );
+}
+/* Add scripts to header */
 
+add_action('wp_enqueue_scripts', 'Social_Widget_Scripts');
 
 /* Register the widget */
 function socialwidget_load_widgets() {
@@ -36,128 +38,421 @@ function socialwidget_load_widgets() {
 class Social_Widget extends WP_Widget {
 
 	/* Widget setup  */
-	function Social_Widget() {
+	function __construct() {
 		/* Widget settings. */
 		$widget_ops = array( 'classname' => 'Social_Widget', 'description' => __('A widget that allows the user to display social media icons in their sidebar', 'smw') );
 
 		/* Widget control settings. */
-		$control_ops = array( 'width' => 600, 'height' => 350, 'id_base' => 'social-widget' );
+		$control_ops = array( 'id_base' => 'social-widget' );
 
 		/* Create the widget. */
-		$this->WP_Widget( 'social-widget', __('Social Media Widget', 'smw'), $widget_ops, $control_ops );
+		parent::__construct('social-widget', __('Social Media Widget', 'smw'), $widget_ops, $control_ops);
+
+		$this->networks = array(
+			'facebook' => array(
+				'title' => 'Facebook',
+				'image' => 'facebook.png'
+			),
+			'googleplus' => array(
+				'title' => 'Google+',
+				'image' => 'googleplus.png'
+			),
+			'twitter' => array(
+				'title' => 'Twitter',
+				'image' => 'twitter.png'
+			),
+			'myspace' => array(
+				'title' => 'MySpace',
+				'image' => 'myspace.png'
+			),
+			'friendfeed' => array(
+				'title' => 'FriendFeed',
+				'image' => 'friendfeed.png'
+			),
+			'orkut' => array(
+				'title' => 'Orkut',
+				'image' => 'orkut.png'
+			),
+			'hyves' => array(
+				'title' => 'Hyves',
+				'image' => 'hyves.png'
+			),
+			'linkedin' => array(
+				'title' => 'LinkedIn',
+				'image' => 'linkedin.png'
+			),
+			'asmallworld' => array(
+				'title' => 'aSmallWorld',
+				'image' => 'asmallworld.png'
+			),
+			'flickr' => array(
+				'title' => 'Flickr',
+				'image' => 'flickr.png'
+			),
+			'instagram' => array(
+				'title' => 'Instagram',
+				'image' => 'instagram.png'
+			),
+			'picasa' => array(
+				'title' => 'Picasa',
+				'image' => 'picasa.png'
+			),
+			'pinterest' => array(
+				'title' => 'Pinterest',
+				'image' => 'pinterest.png'
+			),
+			'youtube' => array(
+				'title' => 'YouTube',
+				'image' => 'youtube.png'
+			),
+			'aboutme' => array(
+				'title' => 'About.me',
+				'image' => 'aboutme.png'
+			),
+			'vk' => array(
+				'title' => 'VK',
+				'image' => 'vk.png'
+			),
+			'skyrock' => array(
+				'title' => 'Skyrock',
+				'image' => 'skyrock.png'
+			),
+			'skype' => array(
+				'title' => 'Skype',
+				'image' => 'skype.png'
+			),
+			'digg' => array(
+				'title' => 'Digg',
+				'image' => 'digg.png'
+			),
+			'reddit' => array(
+				'title' => 'Reddit',
+				'image' => 'reddit.png'
+			),
+			'delicious' => array(
+				'title' => 'Delicious',
+				'image' => 'delicious.png'
+			),
+			'stumble' => array(
+				'title' => 'StumbleUpon',
+				'image' => 'stumble.png'
+			),
+			'tumblr' => array(
+				'title' => 'Tumblr',
+				'image' => 'tumblr.png'
+			),
+			'github' => array(
+				'title' => 'Github',
+				'image' => 'github.png'
+			),
+			'buzz' => array(
+				'title' => 'Buzz',
+				'image' => 'buzz.png'
+			),
+			'talk' => array(
+				'title' => 'Google Talk',
+				'image' => 'talk.png'
+			),
+			'vimeo' => array(
+				'title' => 'Vimeo',
+				'image' => 'vimeo.png'
+			),
+			'blogger' => array(
+				'title' => 'Blogger',
+				'image' => 'blogger.png'
+			),
+			'wordpress' => array(
+				'title' => 'Wordpress',
+				'image' => 'wordpress.png'
+			),
+			'yelp' => array(
+				'title' => 'Yelp',
+				'image' => 'yelp.png'
+			),
+			'lastfm' => array(
+				'title' => 'Last.fm',
+				'image' => 'lastfm.png'
+			),
+			'pandora' => array(
+				'title' => 'Pandora',
+				'image' => 'pandora.png'
+			),
+			'ustream' => array(
+				'title' => 'UStream',
+				'image' => 'ustream.png'
+			),
+			'imdb' => array(
+				'title' => 'IMDb',
+				'image' => 'imdb.png'
+			),
+			'hulu' => array(
+				'title' => 'Hulu',
+				'image' => 'hulu.png'
+			),
+			'flixster' => array(
+				'title' => 'Flixster',
+				'image' => 'flixster.png'
+			),
+			'foursquare' => array(
+				'title' => 'Foursquare',
+				'image' => 'foursquare.png'
+			),
+			'meetup' => array(
+				'title' => 'Meetup',
+				'image' => 'meetup.png'
+			),
+			'plancast' => array(
+				'title' => 'PlanCast',
+				'image' => 'plancast.png'
+			),
+			'slideshare' => array(
+				'title' => 'SlideShare',
+				'image' => 'slideshare.png'
+			),
+			'deviantart' => array(
+				'title' => 'DeviantArt',
+				'image' => 'deviantart.png'
+			),
+			'itunes' => array(
+				'title' => 'iTunes',
+				'image' => 'itunes.png'
+			),
+			'live365' => array(
+				'title' => 'Live365',
+				'image' => 'live365.png'
+			),
+			'digitaltunes' => array(
+				'title' => 'Digital Tunes',
+				'image' => 'digitaltunes.png'
+			),
+			'soundcloud' => array(
+				'title' => 'Soundcloud',
+				'image' => 'soundcloud.png'
+			),
+			'bandcamp' => array(
+				'title' => 'Bandcamp',
+				'image' => 'bandcamp.png'
+			),
+			'etsy' => array(
+				'title' => 'Etsy',
+				'image' => 'etsy.png'
+			),
+			'bbb' => array(
+				'title' => 'Better Business Bureau',
+				'image' => 'bbb.png'
+			),
+			'merchantcircle' => array(
+				'title' => 'Merchant Circle',
+				'image' => 'merchantcircle.png'
+			),
+			'ebay' => array(
+				'title' => 'Ebay',
+				'image' => 'ebay.png'
+			),
+			'steam' => array(
+				'title' => 'Steam',
+				'image' => 'steam.png'
+			),
+			'slashdot' => array(
+				'title' => 'Slashdot',
+				'image' => 'slashdot.png'
+			),
+			'goodreads' => array(
+				'title' => 'Goodreads',
+				'image' => 'goodreads.png'
+			),
+			'cuttingsme' => array(
+				'title' => 'Cuttings.me',
+				'image' => 'cuttings.png'
+			),
+		);
+
+		$this->networks_end = array(
+			'rss_url' => array(
+				'title' => 'RSS',
+				'image' => 'rss.png'
+			),
+			'subscribe' => array(
+				'title' => 'E-mail',
+				'image' => 'email.png'
+			),
+		);
+
+		$this->custom_count = 12;
+
+		add_action( 'admin_init', [ $this, 'smw_admin_init' ] );
+	}
+
+
+	function smw_admin_init() {
+	    $this->smw_handle_external_redirects();
+
+		wp_enqueue_script('social-media-widget-admin',plugin_dir_url( __FILE__ ). 'scripts/social-media-widget-scripts.js',array('jquery'));
+		wp_enqueue_style('social-media-widget-admin-style',plugin_dir_url( __FILE__ ).'styles/social-media-widget-style-common.css', array(), '3.1.1');
+	}
+
+	function smw_handle_external_redirects() {
+		if ( empty( $_GET['page'] ) ) {
+			return;
+		}
+
+		if ( 'smw_go_appsumo_pro' === $_GET['page'] ) {
+			wp_redirect( ( 'https://appsumo.com/search/?tags=wordpress&utm_source=sumo&utm_medium=wp-widget&utm_campaign=social-media-widget' ) );
+			die;
+		}
+	}
+
+	function initData( $instance ) {
+		$this->imgcaption     = $instance['imgcaption'];
+		$this->animation      = $instance['animation'];
+		$this->icon_opacity   = $instance['icon_opacity'];
+		$this->newtab         = $instance['newtab'];
+		$this->nofollow       = $instance['nofollow'];
+		$this->icon_size      = $instance['icon_size'];
+		// $this->display_titles = $instance['display_titles'];
+		$this->icons_per_row  = isset($instance['icons_per_row']) ? $instance['icons_per_row'] : 'auto';
+		$this->alignment      = $instance['alignment'];
+		$this->icon_pack      = $instance['icon_pack'];
+		$this->slugs 		  = array();
+
+		for ($i = 1; $i <= $this->custom_count; $i++) {
+			${"custom".$i."icon"} = isset($instance['custom'.$i.'icon']) ? $instance['custom'.$i.'icon'] : '';
+			${"custom".$i."name"} = isset($instance['custom'.$i.'name']) ? $instance['custom'.$i.'name'] : '';
+			${"custom".$i."url"}  = isset($instance['custom'.$i.'url']) ?  $instance['custom'.$i.'url']  : '';
+		}
+
+		/* Choose Icon Size if Value is 'default' */
+		if($this->icon_size == 'default') {
+			$this->icon_size = '32';
+		}
+		
+		/* Choose icon opacity if Value is 'default' */
+		if($this->icon_opacity == 'default') {
+			$this->icon_opacity = '0.8';
+		}
+		
+		/* Check to see if nofollow is set or not */
+		if ($this->nofollow == 'on') {
+			$this->nofollow = "rel=\"nofollow\"";
+			} else {
+			$this->nofollow = '';
+			}
+	
+		/* Get Plugin Path */
+		if($instance['icon_pack'] == 'custom') {
+			$this->smw_path = $customiconsurl;
+			$this->smw_dir  = $customiconspath;
+		} else {
+			if (!is_numeric($this->icon_size)) 						  { $folder = 32; }
+			else if ($this->icon_size <= 16) 						  { $folder = 16; }
+			else if ($this->icon_size > 16 && $this->icon_size <= 32) { $folder = 32; }
+			else if ($this->icon_size > 32) 						  { $folder = 64; }
+			$this->smw_path = SMW_PLUGINPATH . 'images/' . $instance['icon_pack']. '/' . $folder;
+			$this->smw_dir  = SMW_PLUGINDIR  . 'images/' . $instance['icon_pack']. '/' . $folder;
+		}
+
+
+		
 	}
 
 	/* Display the widget  */
 	function widget( $args, $instance ) {
 		extract( $args );
-	
+
 		/* Our variables from the widget settings. */
 		$title = apply_filters('widget_title', $instance['title'] );
-		$imgcaption = $instance['imgcaption'];
-		$facebook = $instance['facebook'];		
-		$twitter = $instance['twitter'];
-		$myspace = $instance['myspace'];
-		$friendfeed = $instance['friendfeed'];
-		$orkut = $instance['orkut'];
-		$hyves = $instance['hyves'];
-		$linkedin = $instance['linkedin'];
-		$asmallworld = $instance['asmallworld'];
-		$flickr = $instance['flickr'];
-		$youtube = $instance['youtube'];
-		$skype = $instance['skype'];
-		$digg = $instance['digg'];
-		$reddit = $instance['reddit'];
-		$delicious = $instance['delicious'];
-		$stumble = $instance['stumble'];
-		$tumblr = $instance['tumblr'];
-		$buzz = $instance['buzz'];
-		$vimeo = $instance['vimeo'];
-		$blogger = $instance['blogger'];
-		$wordpress = $instance['wordpress'];
-		$yelp = $instance['yelp'];
-		$lastfm = $instance['lastfm'];
-		$foursquare = $instance['foursquare'];
-		$meetup = $instance['meetup'];
-		$tungle = $instance['tungle'];
-		$plancast = $instance['plancast'];
-		$slideshare = $instance['slideshare'];
-		$deviantart = $instance['deviantart'];
-		$live365 = $instance['live365'];
-		$digitaltunes = $instance['digitaltunes'];
-		$soundcloud = $instance['soundcloud'];
-		$etsy = $instance['etsy'];
-		$bbb = $instance['bbb'];		
-		$merchantcircle = $instance['merchantcircle'];
-		$rss = $instance['rss_url'];
-		$subscribe = $instance['subscribe'];
-		$icon_size = $instance['icon_size'];
-		$icon_pack = $instance['icon_pack'];
-		$animation = $instance['animation'];
-		$icon_opacity = $instance['icon_opacity'];
-		$newtab = $instance['newtab'];
-		$nofollow = $instance['nofollow'];
-		$alignment = $instance['alignment'];
-		$custom1icon = $instance['custom1icon'];
-		$custom2icon = $instance['custom2icon'];
-		$custom3icon = $instance['custom3icon'];
-		$custom4icon = $instance['custom4icon'];
-		$custom5icon = $instance['custom5icon'];
-		$custom6icon = $instance['custom6icon'];
-		$custom1name = $instance['custom1name'];
-		$custom2name = $instance['custom2name'];
-		$custom3name = $instance['custom3name'];
-		$custom4name = $instance['custom4name'];
-		$custom5name = $instance['custom5name'];
-		$custom6name = $instance['custom6name'];
-		$custom1url = $instance['custom1url'];
-		$custom2url = $instance['custom2url'];
-		$custom3url = $instance['custom3url'];
-		$custom4url = $instance['custom4url'];
-		$custom5url = $instance['custom5url'];
-		$custom6url = $instance['custom6url'];
-		
+		$text = apply_filters( 'widget_text', $instance['text'], $instance );
+
+		$this->slugorder 	= array_key_exists('slugorder', $instance) ? (array) $instance['slugorder'] : array();
+		$this->slugtargets  = array_key_exists('slugtargets', $instance) ? (array)$instance['slugtargets'] : array();
+		$this->slugtitles 	= array_key_exists('slugtitles', $instance) ? (array)$instance['slugtitles'] : array();
+		$this->slugalts  	= array_key_exists('slugalts', $instance) ? (array)$instance['slugalts'] : array();
+
+		$this->imgcaption     = $instance['imgcaption'];
+		$this->animation      = $instance['animation'];
+		$this->icon_opacity   = $instance['icon_opacity'];
+		$this->newtab         = $instance['newtab'];
+		$this->nofollow       = $instance['nofollow'];
+		$this->icon_size      = $instance['icon_size'];
+		// $this->display_titles = $instance['display_titles'];
+		$this->icons_per_row  = isset($instance['icons_per_row']) ? $instance['icons_per_row'] : 'auto';
+		$alignment            = $instance['alignment'];
+		$icon_pack            = $instance['icon_pack'];
+
+		foreach ($this->networks as $slug => $ndata) {
+			if (array_key_exists($slug, $instance)) {
+				$$slug = $instance[$slug];
+				// ${$slug."_title"} = $instance[$slug."_title"];
+			}
+		}
+
+		foreach ($this->networks_end as $slug => $ndata) {
+			if (array_key_exists($slug, $instance)) {
+				$$slug = $instance[$slug];
+				// ${$slug."_title"} = $instance[$slug."_title"];
+			}
+		}
+
+		$customiconsurl = $instance['customiconsurl'];
+		$customiconspath = $instance['customiconspath'];
+		for ($i = 1; $i <= $this->custom_count; $i++) {
+			${"custom".$i."icon"} = isset($instance['custom'.$i.'icon']) ? $instance['custom'.$i.'icon'] : '';
+			${"custom".$i."name"} = isset($instance['custom'.$i.'name']) ? $instance['custom'.$i.'name'] : '';
+			${"custom".$i."url"}  = isset($instance['custom'.$i.'url']) ?  $instance['custom'.$i.'url']  : '';
+		}
+
 	
 		/* Choose Icon Size if Value is 'default' */
-		if($icon_size == 'default') {
-			$icon_size = '32';
+		if($this->icon_size == 'default') {
+			$this->icon_size = '32';
 		}
 		
 		/* Choose icon opacity if Value is 'default' */
-		if($icon_opacity == 'default') {
-			$icon_opacity = '0.8';
+		if($this->icon_opacity == 'default') {
+			$this->icon_opacity = '0.8';
 		}
 		
 		/* Need to make opacity a whole number for IE styling filter() */
-		$icon_ie = $icon_opacity * 100;
+		$icon_ie = $this->icon_opacity * 100;
 		
 		/* Check to see if nofollow is set or not */
-		if ($nofollow == 'on') {
-			$nofollow = "rel=\"nofollow\"";
+		if ($this->nofollow == 'on') {
+			$this->nofollow = "rel=\"nofollow\"";
 			} else {
-			$nofollow = '';
+			$this->nofollow = '';
 			}
 	
 			
 		/* Check to see if New Tab is set to yes */
-		if ($newtab == 'yes') {
-			$newtab = "target=\"_blank\"";
+		if ($this->newtab == 'yes') {
+			$this->newtab = "target=\"_blank\"";
 			} else {
-			$newtab = '';
+			$this->newtab = '';
 			}
 		
 		/* Set alignment */
 		if ($alignment == 'centered') {
 			$alignment = 'smw_center';
-			} elseif ($alignment == 'right') {
-				$alignment = 'smw_right';
-				} else {
-					$alignment = 'smw_left';
-				}
+		} elseif ($alignment == 'right') {
+			$alignment = 'smw_right';
+			} else {
+				$alignment = 'smw_left';
+			}
 				
 		/* Get Plugin Path */
-		$smw_path = SMW_PLUGINPATH;
+		if($icon_pack == 'custom') {
+			$this->smw_path = $customiconsurl;
+			$this->smw_dir  = $customiconspath;
+		} else {
+			if (!is_numeric($this->icon_size)) 						  { $folder = 32; }
+			else if ($this->icon_size <= 16) 						  { $folder = 16; }
+			else if ($this->icon_size > 16 && $this->icon_size <= 32) { $folder = 32; }
+			else if ($this->icon_size > 32) 						  { $folder = 64; }
+			$this->smw_path = SMW_PLUGINPATH . 'images/' . $icon_pack. '/' . $folder;
+			$this->smw_dir  = SMW_PLUGINDIR  . 'images/' . $icon_pack. '/' . $folder;
+		}
 		
-		$smw_dir = SMW_PLUGINDIR;
+		
 		
 		/* Before widget (defined by themes). */
 		echo $before_widget;
@@ -166,308 +461,82 @@ class Social_Widget extends WP_Widget {
 		if ( $title )
 			echo $before_title . $title . $after_title;
 		
-		echo "<div class=\"socialmedia-buttons ".$alignment."\">";
+		
+		
+		echo "<div class=\"socialmedia-buttons ".$alignment.($this->icons_per_row == 'one' ? ' icons_per_row_1' : '')."\">";
+		/* Display short description */
+		
+		if ( $text ) {
+			echo "<div class=\"socialmedia-text\">" . $text . '</div>';
+		}
+			
 		/* Display linked images to profiles from widget settings if one was input. */
 		
-		// Facebook
-		if ( $facebook != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/facebook.png')) {
-			?><a href="<?php echo $facebook; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/facebook.png" alt="<?php echo $imgcaption; ?> Facebook" title="<?php echo $imgcaption ?> Facebook" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php 
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Twitter
-		if ( $twitter != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/twitter.png')) {
-			?><a href="<?php echo $twitter; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/twitter.png" alt="<?php echo $imgcaption; ?> Twitter"title="<?php echo $imgcaption; ?> Twitter" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
+
+		$html_chunks = array();
+
+		foreach ($this->networks as $slug => $ndata) {
+			$html_chunks[$slug] = $this->html_chunk( $slug, $$slug, $ndata['image'], $ndata['title'] );
 		}
 
-		
-		// MySpace
-		if ( $myspace != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/myspace.png')) {
-			?><a href="<?php echo $myspace; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/myspace.png"alt="<?php echo $imgcaption; ?> MySpace"title="<?php echo $imgcaption; ?> MySpace" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
+		for ($i = 1; $i <= $this->custom_count; $i++) {
+			$slug = "custom".$i;
+			$html_chunks[$slug] = $this->html_chunk( $slug, ${"custom".$i."url"}, ${"custom".$i."icon"}, ${"custom".$i."name"}, true );
 		}
 		
-		// FriendFeed
-		if ( $friendfeed != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/friendfeed.png')) {
-			?><a href="<?php echo $friendfeed; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/friendfeed.png"alt="<?php echo $imgcaption; ?> FriendFeed"title="<?php echo $imgcaption; ?> FriendFeed" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>"" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
+		foreach ($this->networks_end as $slug => $ndata) {
+			$html_chunks[$slug] = $this->html_chunk( $slug, $$slug, $ndata['image'], $ndata['title'] );
 		}
 		
-		// Orkut
-		if ( $orkut != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/orkut.png')) {
-			?><a href="<?php echo $orkut; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/orkut.png"alt="<?php echo $imgcaption; ?> Orkut"title="<?php echo $imgcaption; ?> Orkut" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
+		foreach( (array) $this->slugorder as $slug )
+			if ( key_exists($slug, $html_chunks) ) echo $html_chunks[$slug];
 		
-		// Hyves
-		if ( $hyves != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/hyves.png')) {
-			?><a href="<?php echo $hyves; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/hyves.png"alt="<?php echo $imgcaption; ?> Hyves"title="<?php echo $imgcaption; ?> Hyves" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// LinkedIN
-		if ( $linkedin != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/linkedin.png')) {
-			?><a href="<?php echo $linkedin; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/linkedin.png"alt="<?php echo $imgcaption; ?> LinkedIn"title="<?php echo $imgcaption; ?> LinkedIn" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// aSmallWorld
-		if ( $asmallworld != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/asmallworld.png')) {
-			?><a href="<?php echo $asmallworld; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/asmallworld.png"alt="<?php echo $imgcaption; ?> aSmallWorld"title="<?php echo $imgcaption; ?> aSmallWorld" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Flickr
-		if ( $flickr != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/flickr.png')) {
-			?><a href="<?php echo $flickr; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path;  ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/flickr.png"alt="<?php echo $imgcaption; ?> Flickr"title="<?php echo $imgcaption; ?> Flickr" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// YouTube
-		if ( $youtube != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/youtube.png')) {
-			?><a href="<?php echo $youtube; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/youtube.png"alt="<?php echo $imgcaption; ?> YouTube"title="<?php echo $imgcaption; ?> YouTube" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If No URL Inputed
-		}
-		
-		// Skype
-		if ( $skype != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/skype.png')) {
-			?><a href="<?php echo $skype; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/skype.png"alt="<?php echo $imgcaption; ?> Skype"title="<?php echo $imgcaption; ?> Skype" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If No URL Inputed
-		}
-		
-		// Digg
-		if ( $digg != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/digg.png')) {
-			?><a href="<?php echo $digg; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/digg.png"alt="<?php echo $imgcaption; ?> Digg"title="<?php echo $imgcaption; ?> Digg" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Reddit 
-		if ( $reddit != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/reddit.png')) {
-			?><a href="<?php echo $reddit; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/reddit.png"alt="<?php echo $imgcaption; ?> Reddit"title="<?php echo $imgcaption; ?> Reddit" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Delicious 
-		if ( $delicious != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/delicious.png')) {
-			?><a href="<?php echo $delicious; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/delicious.png"alt="<?php echo $imgcaption; ?> Delicious"title="<?php echo $imgcaption; ?> Delicious" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// StumbleUpon 
-		if ( $stumble != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/stumble.png')) {
-			?><a href="<?php echo $stumble; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/stumble.png"alt="<?php echo $imgcaption; ?> StumbleUpon"title="<?php echo $imgcaption; ?> StumbleUpon" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Tumblr 
-		if ( $tumblr != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/tumblr.png')) {
-			?><a href="<?php echo $tumblr; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/tumblr.png"alt="<?php echo $imgcaption; ?> Tumblr"title="<?php echo $imgcaption; ?> Tumblr" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Google Buzz
-		if ( $buzz != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/buzz.png')) {
-			?><a href="<?php echo $buzz; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/buzz.png"alt="<?php echo $imgcaption; ?> Buzz"title="<?php echo $imgcaption; ?> Buzz" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Vimeo
-		if ( $vimeo != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/vimeo.png')) {
-			?><a href="<?php echo $vimeo; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/vimeo.png"alt="<?php echo $imgcaption; ?> Vimeo"title="<?php echo $imgcaption; ?> Vimeo" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Blogger
-		if ( $blogger != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/blogger.png')) {
-			?><a href="<?php echo $blogger; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/blogger.png"alt="<?php echo $imgcaption; ?> Blogger"title="<?php echo $imgcaption; ?> Blogger" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If No URL Inputed
-		}
-		
-		// Wordpress
-		if ( $wordpress != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/wordpress.png')) {
-			?><a href="<?php echo $wordpress; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/wordpress.png"alt="<?php echo $imgcaption; ?> Wordpress"title="<?php echo $imgcaption; ?> Wordpress" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If No URL Inputed
-		}
-		
-		// Yelp
-		if ( $yelp != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/yelp.png')) {
-			?><a href="<?php echo $yelp; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/yelp.png"alt="<?php echo $imgcaption; ?> Yelp"title="<?php echo $imgcaption; ?> Yelp" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If No URL Inputed
-		}
+		foreach( $html_chunks as $slug => $html )
+			if ( ! in_array($slug, (array) $this->slugorder) ) echo $html; 
 
-		// Last.fm
-		if ( $lastfm != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/lastfm.png')) {
-			?><a href="<?php echo $lastfm; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/lastfm.png"alt="<?php echo $imgcaption; ?> Last.fm"title="<?php echo $imgcaption; ?> Last.fm" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
+		//echo implode('', $html_chunks);
+
+	/* After widget (defined by themes). */
 		
-		// Foursquare
-		if ( $foursquare != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/foursquare.png')) {
-			?><a href="<?php echo $foursquare; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/foursquare.png"alt="<?php echo $imgcaption; ?> Foursquare"title="<?php echo $imgcaption; ?> Foursquare" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Meetup
-		if ( $meetup != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/meetup.png')) {
-			?><a href="<?php echo $meetup; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/meetup.png"alt="<?php echo $imgcaption; ?> Meetup"title="<?php echo $imgcaption; ?> Meetup" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Tungle.me
-		if ( $tungle != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/tungle.png')) {
-			?><a href="<?php echo $tungle; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/tungle.png"alt="<?php echo $imgcaption; ?> Tungle"title="<?php echo $imgcaption; ?> Tungle" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// PlanCast
-		if ( $plancast != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/plancast.png')) {
-			?><a href="<?php echo $plancast; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/plancast.png"alt="<?php echo $imgcaption; ?> PlanCast"title="<?php echo $imgcaption; ?> PlanCast" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Hyves
-		if ( $slideshare != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/slideshare.png')) {
-			?><a href="<?php echo $slideshare; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/slideshare.png"alt="<?php echo $imgcaption; ?> SlideShare"title="<?php echo $imgcaption; ?> SlideShare" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// DeviantArt
-		if ( $deviantart != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/deviantart.png')) {
-			?><a href="<?php echo $deviantart; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/deviantart.png"alt="<?php echo $imgcaption; ?> DeviantArt"title="<?php echo $imgcaption; ?> DeviantArt" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Live365
-		if ( $live365 != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/live365.png')) {
-			?><a href="<?php echo $live365; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/live365.png"alt="<?php echo $imgcaption; ?> Live365"title="<?php echo $imgcaption; ?> Live365" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Digital Tunes
-		if ( $digitaltunes != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/digitaltunes.png')) {
-			?><a href="<?php echo $digitaltunes; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/digitaltunes.png"alt="<?php echo $imgcaption; ?> Digital Tunes"title="<?php echo $imgcaption; ?> Digital Tunes" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Soundcloud
-		if ( $soundcloud != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/soundcloud.png')) {
-			?><a href="<?php echo $soundcloud; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/soundcloud.png"alt="<?php echo $imgcaption; ?> Soundcloud"title="<?php echo $imgcaption; ?> Soundcloud" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Etsy
-		if ( $etsy != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/etsy.png')) {
-			?><a href="<?php echo $etsy; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/etsy.png"alt="<?php echo $imgcaption; ?> Etsy"title="<?php echo $imgcaption; ?> Etsy" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL Inputed
-		}
-		
-		// Better Business Bureau
-		if ( $bbb != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/bbb.png')) {
-			?><a href="<?php echo $bbb; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/bbb.png"alt="<?php echo $imgcaption; ?> Better Business Bureau"title="<?php echo $imgcaption; ?> Better Business Bureau" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Merchant Circle
-		if ( $merchantcircle != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/merchantcircle.png')) {
-			?><a href="<?php echo $merchantcircle; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/merchantcircle.png"alt="<?php echo $imgcaption; ?> Merchant Circle"title="<?php echo $imgcaption; ?> Merchant Circle" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Custom Icon 1
-		if ( $custom1url != '' && $custom1name != '' && $custom1icon != '' ) {
-			?><a href="<?php echo $custom1url; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $custom1icon; ?>"alt="<?php echo $imgcaption; ?> <?php echo $custom1name; ?>"title="<?php echo $imgcaption; ?> <?php echo $custom1name; ?>" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" width="<?php echo $icon_size; ?>" height="<?php echo $icon_size; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Custom Icon 2
-		if ( $custom2url != '' && $custom2name != '' && $custom2icon != '' ) {
-			?><a href="<?php echo $custom2url; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $custom2icon; ?>"alt="<?php echo $imgcaption; ?> <?php echo $custom2name; ?>"title="<?php echo $imgcaption; ?> <?php echo $custom2name; ?>" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" width="<?php echo $icon_size; ?>" height="<?php echo $icon_size; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Custom Icon 3
-		if ( $custom3url != '' && $custom3name != '' && $custom3icon != '' ) {
-			?><a href="<?php echo $custom3url; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $custom3icon; ?>"alt="<?php echo $imgcaption; ?> <?php echo $custom3name; ?>"title="<?php echo $imgcaption; ?> <?php echo $custom3name; ?>" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" width="<?php echo $icon_size; ?>" height="<?php echo $icon_size; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Custom Icon 4
-		if ( $custom4url != '' && $custom4name != '' && $custom4icon != '' ) {
-			?><a href="<?php echo $custom4url; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $custom4icon; ?>"alt="<?php echo $imgcaption; ?> <?php echo $custom4name; ?>"title="<?php echo $imgcaption; ?> <?php echo $custom4name; ?>" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" width="<?php echo $icon_size; ?>" height="<?php echo $icon_size; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Custom Icon 5
-		if ( $custom5url != '' && $custom5name != '' && $custom5icon != '' ) {
-			?><a href="<?php echo $custom5url; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $custom5icon; ?>"alt="<?php echo $imgcaption; ?> <?php echo $custom5name; ?>"title="<?php echo $imgcaption; ?> <?php echo $custom5name; ?>" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" width="<?php echo $icon_size; ?>" height="<?php echo $icon_size; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// Custom Icon 6
-		if ( $custom6url != '' && $custom6name != '' && $custom6icon != '' ) {
-			?><a href="<?php echo $custom6url; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img src="<?php echo $custom6icon; ?>"alt="<?php echo $imgcaption; ?> <?php echo $custom6name; ?>"title="<?php echo $imgcaption; ?> <?php echo $custom6name; ?>" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" width="<?php echo $icon_size; ?>" height="<?php echo $icon_size; ?>" /></a><?php
-		} else {
-			echo ''; //If no URL inputed
-		}
-		
-		// RSS
-		if ( $rss != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/rss.png')) {
-			?><a href="<?php echo $rss; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/rss.png" alt="<?php echo $imgcaption ?> RSS" title="<?php echo $imgcaption ?> RSS" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo '';// If no URL Inputed
-		}
-		
-		// E-mail Subscription -- If Newsletter or Mailing List available
-		if ( $subscribe != '' && file_exists($smw_dir . '/images/' . $icon_pack. '/' . $icon_size .'/email.png')) {
-			?><a href="<?php echo $subscribe; ?>" <?php echo $nofollow; ?> <?php echo $newtab; ?>><img  src="<?php echo $smw_path; ?>images/<?php echo $icon_pack.'/'.$icon_size; ?>/email.png" alt="<?php echo $imgcaption ?> E-mail" title="<?php echo $imgcaption ?> E-mail" <?php if($animation == 'fade' || $animation == 'combo') { ?> style="opacity: <?php echo $icon_opacity; ?>; -moz-opacity: <?php echo $icon_opacity;?>;" <?php } ?>class="<?php echo $animation; ?>" /></a><?php
-		} else {
-			echo ''; // If no URL Inputed
-		}
-		
-		/* After widget (defined by themes). */
 		echo "</div>";
 		
 		echo $after_widget;
+	}
+
+	function html_chunk( $name, $slug, $image, $title, $custom = false ) {
+		if ( strlen($slug) > 7 && (($custom === false && file_exists($this->smw_dir . '/' . $image)) || ($custom === true && $image != ''))) {
+			$img = $custom === false ? $this->smw_path . '/' . $image : $image;
+			$html = '';
+			// $html = '<span class="smw_icon">';
+			/*
+			if ($this->display_titles == 'left') {
+				$html .= '<span> ' . $title . ' </span>';
+			}
+			elseif ($this->display_titles == 'above') {
+				$html .= '<span> ' . $title . ' </span><br/>';
+			}
+			*/
+			$target= empty( $this->slugtargets[$name] ) ? $this->newtab : 'target="'.$this->slugtargets[$name].'"';
+			$html .= '<a href="' . esc_url($slug) . '" ' . ($name == 'googleplus' ? 'rel="publisher"' : $this->nofollow) . ' ' . $target.'>';
+			$html .= '<img width="' . esc_attr($this->icon_size) .'" height="' . esc_attr($this->icon_size) . '" src="' . esc_attr($img) . '" 
+				alt="' . esc_attr(empty($this->slugalts[$name]) ? "$this->imgcaption $title": $this->slugalts[$name]).'" 
+				title="' . esc_attr(empty($this->slugtitles[$name]) ? "$this->imgcaption $title" : $this->slugtitles[$name]) . '" ' . 
+				($this->animation == 'fade' || $this->animation == 'combo' ? 'style="opacity: ' . esc_attr($this->icon_opacity) . '; -moz-opacity: ' . esc_attr($this->icon_opacity) . ';"' : '') . ' class="' . $this->animation . '" />';
+			$html .= '</a>';
+			/*
+			if ($this->display_titles == 'right') {
+				$html .= '<span> ' . $title . ' </span>';
+			}
+			elseif ($this->display_titles == 'below') {
+				$html .= '<br/><span> ' . $title . ' </span>';
+			}
+			*/
+			// $html .= '</span>';
+			if ($this->icons_per_row == 'one') {
+				$html .= '<br/>';
+			}
+			return $html;
+		}
 	}
 
 	/* Update the widget settings  */
@@ -476,68 +545,43 @@ class Social_Widget extends WP_Widget {
 
 		/* Strip Tags For Text Boxes */
 		$instance['title'] = strip_tags( $new_instance['title'] );
-		$instance['imgcaption'] = strip_tags( $new_instance['imgcaption'] );
-		$instance['facebook'] = strip_tags( $new_instance['facebook'] );
-		$instance['twitter'] = strip_tags( $new_instance['twitter'] );
-		$instance['myspace'] = strip_tags( $new_instance['myspace'] );
-		$instance['friendfeed'] = strip_tags( $new_instance['friendfeed'] );
-		$instance['orkut'] = strip_tags( $new_instance['orkut'] );
-		$instance['hyves'] = strip_tags( $new_instance['hyves'] );
-		$instance['linkedin'] = strip_tags( $new_instance['linkedin'] );
-		$instance['asmallworld'] = strip_tags( $new_instance['asmallworld'] );
-		$instance['flickr'] = strip_tags( $new_instance['flickr'] );
-		$instance['youtube'] = strip_tags( $new_instance['youtube'] );
-		$instance['skype'] = strip_tags( $new_instance['skype'] );
-		$instance['digg'] = strip_tags( $new_instance['digg'] );
-		$instance['reddit'] = strip_tags( $new_instance['reddit'] );
-		$instance['delicious'] = strip_tags( $new_instance['delicious'] );
-		$instance['stumble'] = strip_tags( $new_instance['stumble'] );
-		$instance['tumblr'] = strip_tags( $new_instance['tumblr'] );
-		$instance['buzz'] = strip_tags( $new_instance['buzz'] );
-		$instance['vimeo'] = strip_tags( $new_instance['vimeo'] );
-		$instance['blogger'] = strip_tags( $new_instance['blogger'] );
-		$instance['wordpress'] = strip_tags( $new_instance['wordpress'] );
-		$instance['yelp'] = strip_tags( $new_instance['yelp'] );
-		$instance['lastfm'] = strip_tags( $new_instance['lastfm'] );
-		$instance['foursquare'] = strip_tags( $new_instance['foursquare'] );
-		$instance['meetup'] = strip_tags( $new_instance['meetup'] );
-		$instance['tungle'] = strip_tags( $new_instance['tungle'] );
-		$instance['plancast'] = strip_tags( $new_instance['plancast'] );
-		$instance['slideshare'] = strip_tags( $new_instance['slideshare'] );
-		$instance['deviantart'] = strip_tags( $new_instance['deviantart'] );
-		$instance['live365'] = strip_tags( $new_instance['live365'] );
-		$instance['digitaltunes'] = strip_tags( $new_instance['digitaltunes'] );
-		$instance['soundcloud'] = strip_tags( $new_instance['soundcloud'] );
-		$instance['etsy'] = strip_tags( $new_instance['etsy'] );
-		$instance['bbb'] = strip_tags( $new_instance['bbb'] );
-		$instance['merchantcircle'] = strip_tags( $new_instance['merchantcircle'] );
-		$instance['custom1name'] = strip_tags( $new_instance['custom1name'] );
-		$instance['custom1icon'] = strip_tags( $new_instance['custom1icon'] );
-		$instance['custom1url'] = strip_tags( $new_instance['custom1url'] );
-		$instance['custom2name'] = strip_tags( $new_instance['custom2name'] );
-		$instance['custom2icon'] = strip_tags( $new_instance['custom2icon'] );
-		$instance['custom2url'] = strip_tags( $new_instance['custom2url'] );
-		$instance['custom3name'] = strip_tags( $new_instance['custom3name'] );
-		$instance['custom3icon'] = strip_tags( $new_instance['custom3icon'] );
-		$instance['custom3url'] = strip_tags( $new_instance['custom3url'] );
-		$instance['custom4name'] = strip_tags( $new_instance['custom4name'] );
-		$instance['custom4icon'] = strip_tags( $new_instance['custom4icon'] );
-		$instance['custom4url'] = strip_tags( $new_instance['custom4url'] );
-		$instance['custom5name'] = strip_tags( $new_instance['custom5name'] );
-		$instance['custom5icon'] = strip_tags( $new_instance['custom5icon'] );
-		$instance['custom5url'] = strip_tags( $new_instance['custom5url'] );
-		$instance['custom6name'] = strip_tags( $new_instance['custom6name'] );
-		$instance['custom6icon'] = strip_tags( $new_instance['custom6icon'] );
-		$instance['custom6url'] = strip_tags( $new_instance['custom6url'] );
-		$instance['rss_url'] = strip_tags( $new_instance['rss_url'] );
-		$instance['subscribe'] = strip_tags( $new_instance['subscribe'] );
-		$instance['icon_size'] = $new_instance['icon_size'];
-		$instance['icon_pack'] = $new_instance['icon_pack'];
-		$instance['animation'] = $new_instance['animation'];
-		$instance['icon_opacity'] = $new_instance['icon_opacity'];
-		$instance['newtab'] = $new_instance['newtab'];
-		$instance['nofollow'] = $new_instance['nofollow'];
-		$instance['alignment'] = $new_instance['alignment'];
+		if ( current_user_can('unfiltered_html') )
+			$instance['text'] =  $new_instance['text'];
+		else
+			$instance['text'] = stripslashes( wp_filter_post_kses( addslashes($new_instance['text']) ) ); // wp_filter_post_kses() expects slashed
+		$instance['imgcaption']     = $new_instance['imgcaption'];
+		$instance['icon_size']      = $new_instance['icon_size'];
+		$instance['icon_pack']      = $new_instance['icon_pack'];
+		$instance['animation']      = $new_instance['animation'];
+		$instance['icon_opacity']   = $new_instance['icon_opacity'];
+		$instance['newtab']         = $new_instance['newtab'];
+		$instance['nofollow']       = $new_instance['nofollow'];
+		$instance['alignment']      = $new_instance['alignment'];
+		$instance['display_titles'] = $new_instance['display_titles'];
+		$instance['icons_per_row']  = $new_instance['icons_per_row'];
+
+		$instance['slugtargets']    = (array)$new_instance['slugtargets'] + (array)$instance['slugtargets'];
+		$instance['slugtitles'] 	= (array)$new_instance['slugtitles'] + (array)$instance['slugtitles'];
+		$instance['slugalts']  		= (array)$new_instance['slugalts'] + (array)$instance['slugalts'];
+		$instance['slugorder']  	= (array)$new_instance['slugorder'];
+
+		foreach ($this->networks as $slug => $ndata) {
+			$instance[$slug] = !empty($new_instance[$slug]) ? strip_tags( $new_instance[$slug] ) : 'http://';
+			// $instance[$slug.'_title'] = strip_tags( $new_instance[$slug.'_title'] );
+		}
+
+		foreach ($this->networks_end as $slug => $ndata) {
+			$instance[$slug] = strip_tags( $new_instance[$slug] );
+			// $instance[$slug.'_title'] = strip_tags( $new_instance[$slug.'_title'] );
+		}
+
+		for ($i = 1; $i <= $this->custom_count; $i++) {
+			$instance['custom'.$i.'name'] = strip_tags( $new_instance['custom'.$i.'name'] );
+			$instance['custom'.$i.'icon'] = strip_tags( $new_instance['custom'.$i.'icon'] );
+			$instance['custom'.$i.'url']  = strip_tags( $new_instance['custom'.$i.'url'] );
+		}
+		$instance['customiconsurl'] = strip_tags( $new_instance['customiconsurl'] );
+		$instance['customiconspath'] = strip_tags( $new_instance['customiconspath'] );
 		
 		return $instance;
 	}
@@ -548,383 +592,91 @@ class Social_Widget extends WP_Widget {
 	 * when creating your form elements. This handles the confusing stuff.
 	 */
 	function form( $instance ) {
-
+	    error_reporting(0);
+		$this->initData( $instance );
 		/* Set up some default widget settings. */
 		$defaults = array( 
-			'title' => __('Follow Us!', 'smw'), 
-			'imgcaption' => __('Follow Us on', 'smw'), 
-			'facebook' => __('http://www.facebook.com/your_name', 'smw'), 
-			'twitter' => __('http://www.twitter.com/yourname', 'smw'),
-			'myspace' => __('http://www.myspace.com/yourname', 'smw'),
-			'friendfeed' => __('http://www.friendfeed.com/yourname', 'smw'),
-			'orkut' => __('http://www.orkut.com/Main#Profile?uid=youruid', 'smw'),
-			'hyves' => __('http://yourname.hyves.nl', 'smw'),
-			'linkedin' => __('http://www.linkedin.com/in/yourname', 'smw'),
-			'asmallworld' => __('', 'smw'),
-			'flickr' => __('http://www.flickr.com/photos/yourname', 'smw'),
-			'youtube' => __('http://www.youtube.com/user/yourname', 'smw'),
-			'skype' => __('skype:yourusername?add', 'smw'),
-			'digg' => __('http://www.digg.com/users/yourname', 'smw'),
-			'reddit' => __('http://www.reddit.com/user/yourname', 'smw'),
-			'delicious' => __('http://delicious.com/yourname', 'smw'),
-			'stumble' => __('http://www.stumbleupon.com/stumbler/yourname', 'smw'),
-			'tumblr' => __('http://yourname.tumblr.com', 'smw'),
-			'buzz' => __('http://www.google.com/profiles/yourname#buzz', 'smw'),
-			'vimeo' => __('http://www.vimeo.com/yourname', 'smw'),
-			'blogger' => __('http://www.blogger.com/profile/youridnumber', 'smw'),
-			'wordpress' => __('http://en.gravatar.com/yourname', 'smw'),
-			'yelp' => __('http://yourname.yelp.com', 'smw'),
-			'lastfm' => __('http://www.last.fm/user/yourname', 'smw'),
-			'foursquare' => __('http://foursquare.com/user/yourname', 'smw'),
-			'meetup' => __('http://www.meetup.com/your-group', 'smw'),
-			'tungle' => __('', 'smw'),
-			'plancast' => __('', 'smw'),
-			'slideshare' => __('http://www.slideshare.net/nolimit2it/yourname', 'smw'),
-			'deviantart' => __('http://yourname.deviantart.com/', 'smw'),
-			'live365' => __('', 'smw'),
-			'digitaltunes' => __('http://www.digital-tunes.net/user_profile/yourname', 'smw'),
-			'soundcloud' => __('http://www.soundcloud.com/your-name', 'smw'),
-			'etsy' => __('http://www.etsy.com/people/yourname', 'smw'),
-			'bbb' => __('http://www.bbb.org/location/business-reviews/service/yourname', 'smw'),
-			'merchantcircle' => __('http://www.merchantcircle.com/business/Your.Name.Number', 'smw'),
-			'custom1name' => __('', 'smw'),
-			'custom1icon' => __('', 'smw'),
-			'custom1url' => __('', 'smw'),
-			'custom2name' => __('', 'smw'),
-			'custom2icon' => __('', 'smw'),
-			'custom2url' => __('', 'smw'),
-			'custom3name' => __('', 'smw'),
-			'custom3icon' => __('', 'smw'),
-			'custom3url' => __('', 'smw'),
-			'custom4name' => __('', 'smw'),
-			'custom4icon' => __('', 'smw'),
-			'custom4url' => __('', 'smw'),
-			'custom5name' => __('', 'smw'),
-			'custom5icon' => __('', 'smw'),
-			'custom5url' => __('', 'smw'),
-			'custom6name' => __('', 'smw'),
-			'custom6icon' => __('', 'smw'),
-			'custom6url' => __('', 'smw'),
-			'rss_url' => __('http://www.yoursite.com/feed', 'smw'),
-			'icon_size' => 'default',
-			'icon_pack' => 'default',
-			'icon_opacity' => 'default',
-			'newtab' => 'yes',
-			'nofollow' => 'on',
-			'alignment' => 'left');
+			'title'           => __('Follow Us!', 'smw'),
+			'text'            => '',
+			'imgcaption'      => __('Follow Us on', 'smw'), 
+			'icon_size'       => 'default',
+			'icon_pack'       => 'default',
+			'icon_opacity'    => 'default',
+			'newtab'          => 'yes',
+			'nofollow'        => 'on',
+			'alignment'       => 'left',
+			// 'display_titles'  => 'no',
+			'icons_per_row'   => 'auto',
+			'customiconsurl'  => __('http://www.yoursite.com/wordpress/wp-content/your-icons', 'smw'), 
+			'customiconspath' => __('/path/to/your-icons', 'smw'), 
+		);
+		foreach ($this->networks as $slug => $ndata) {
+			$defaults[$slug] = __('http://', 'smw');
+			// $defaults[$slug.'_title'] = __($ndata['title'], 'smw');
+		}
+		foreach ($this->networks_end as $slug => $ndata) {
+			$defaults[$slug] = __($slug == 'subscribe' ? 'mailto:' : 'http://', 'smw');
+			// $defaults[$slug.'_title'] = __($ndata['title'], 'smw');
+		}
+		for ($i = 1; $i <= $this->custom_count; $i++) {
+			$defaults['custom'.$i.'name'] = __('', 'smw');
+			$defaults['custom'.$i.'icon'] = __('', 'smw');
+			$defaults['custom'.$i.'url']  = __('', 'smw');
+		}
 			
-		$instance = wp_parse_args( (array) $instance, $defaults ); ?>
+		$instance = wp_parse_args( (array) $instance, $defaults );
+		if ($instance['icon_size'] == 'default') {
+			$instance['icon_size'] = 32;
+		}
+		?>
 		<p>
-		<em>Note: Make sure you include FULL URL (i.e. http://www.example.com)</em><br />
-		If you do not want an icon to be visible, simply delete the supplied URL and leave the input blox blank.
-		</p>
-		<!-- Widget Title: Text Input -->
-		<div style="width:48%; float: left;">
-		<p>
-			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" value="<?php echo $instance['title']; ?>" style="width:85%;" />
+		<em>Note: Make sure you include FULL URL (i.e. http://www.example.com) </em>
 		</p>
 		
+	<div>
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>General Settings</strong></a></p>
+
+		<div style="display: block;">
+		<!-- Widget Title: Text Input -->
+                    
+		<p>
+			<label for="<?php echo esc_attr($this->get_field_id( 'title' )); ?>"><?php esc_html_e('Title:', 'smw'); ?></label>
+			<input id="<?php echo esc_attr($this->get_field_id( 'title' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'title' )); ?>" value="<?php echo esc_attr($instance['title']); ?>" class="widefat" type="text" />
+		</p>
+
+		<!-- Widget Text: Textarea -->
+		<p>
+			<label for="<?php echo esc_attr($this->get_field_id( 'text' )); ?>"><?php esc_html_e('Widget Text:', 'smw'); ?></label>
+			<textarea id="<?php echo esc_attr($this->get_field_id('text')); ?>" name="<?php echo esc_attr($this->get_field_name('text')); ?>" rows="8" cols="20" class="widefat"><?php echo esc_textarea($instance['text']); ?></textarea>
+		</p>
+
 		<!-- Image Caption: Text Input -->
 		<p>
-			<label for="<?php echo $this->get_field_id( 'imgcaption' ); ?>"><?php _e('Icon Alt and Title Tag:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'imgcaption' ); ?>" name="<?php echo $this->get_field_name( 'imgcaption' ); ?>" value="<?php echo $instance['imgcaption']; ?>" style="width:85%;" />
-		</p>
-
-		<!-- Facebook URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'facebook' ); ?>"><?php _e('Facebook URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'facebook' ); ?>" name="<?php echo $this->get_field_name( 'facebook' ); ?>" value="<?php echo $instance['facebook']; ?>" style="width:85%;" />
+			<label for="<?php echo esc_attr($this->get_field_id( 'imgcaption' )); ?>"><?php esc_html_e('Icon Alt and Title Tag:', 'smw'); ?></label>
+			<input id="<?php echo esc_attr($this->get_field_id( 'imgcaption' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'imgcaption' )); ?>" value="<?php echo esc_attr($instance['imgcaption']); ?>" class="widefat" type="text" />
 		</p>
 		
-		<!-- Twitter URL: Text Input -->
+		<!-- Choose Icon Size: Dropdown -->
 		<p>
-			<label for="<?php echo $this->get_field_id( 'twitter' ); ?>"><?php _e('Twitter URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'twitter' ); ?>" name="<?php echo $this->get_field_name( 'twitter' ); ?>" value="<?php echo $instance['twitter']; ?>" style="width:85%;" />
-		</p>
-
-		<!-- MySpace URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'myspace' ); ?>"><?php _e('MySpace URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'myspace' ); ?>" name="<?php echo $this->get_field_name( 'myspace' ); ?>" value="<?php echo $instance['myspace']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- FriendFeed URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'friendfeed' ); ?>"><?php _e('FriendFeed URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'friendfeed' ); ?>" name="<?php echo $this->get_field_name( 'friendfeed' ); ?>" value="<?php echo $instance['friendfeed']; ?>" style="width:85%;" />
-		</p>
-
-		<!-- Orkut URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'orkut' ); ?>"><?php _e('Orkut URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'orkut' ); ?>" name="<?php echo $this->get_field_name( 'orkut' ); ?>" value="<?php echo $instance['orkut']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Hyves URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'hyves' ); ?>"><?php _e('Hyves URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'hyves' ); ?>" name="<?php echo $this->get_field_name( 'hyves' ); ?>" value="<?php echo $instance['hyves']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- LinkedIn URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'linkedin' ); ?>"><?php _e('LinkedIn URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'linkedin' ); ?>" name="<?php echo $this->get_field_name( 'linkedin' ); ?>" value="<?php echo $instance['linkedin']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- aSmallWorld URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'asmallworld' ); ?>"><?php _e('aSmallWorld URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'asmallworld' ); ?>" name="<?php echo $this->get_field_name( 'asmallworld' ); ?>" value="<?php echo $instance['asmallworld']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Flickr URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'flickr' ); ?>"><?php _e('Flickr URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'flickr' ); ?>" name="<?php echo $this->get_field_name( 'flickr' ); ?>" value="<?php echo $instance['flickr']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- YouTube URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'youtube' ); ?>"><?php _e('YouTube URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'youtube' ); ?>" name="<?php echo $this->get_field_name( 'youtube' ); ?>" value="<?php echo $instance['youtube']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- YouTube URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'skype' ); ?>"><?php _e('Skype URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'skype' ); ?>" name="<?php echo $this->get_field_name( 'skype' ); ?>" value="<?php echo $instance['skype']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Digg URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'digg' ); ?>"><?php _e('Digg URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'digg' ); ?>" name="<?php echo $this->get_field_name( 'digg' ); ?>" value="<?php echo $instance['digg']; ?>" style="width:85%;" />
-		</p>
- 		
-		<!-- Reddit URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'reddit' ); ?>"><?php _e('Reddit URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'reddit' ); ?>" name="<?php echo $this->get_field_name( 'reddit' ); ?>" value="<?php echo $instance['reddit']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Delicious URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'delicious' ); ?>"><?php _e('Delicious URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'delicious' ); ?>" name="<?php echo $this->get_field_name( 'delicious' ); ?>" value="<?php echo $instance['delicious']; ?>" style="width:85%;" />
-		</p>
-
-		<!-- StumpleUpon URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'stumble' ); ?>"><?php _e('StumbleUpon URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'stumble' ); ?>" name="<?php echo $this->get_field_name( 'stumble' ); ?>" value="<?php echo $instance['stumble']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Tumblr URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'tumblr' ); ?>"><?php _e('Tumblr URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'tumblr' ); ?>" name="<?php echo $this->get_field_name( 'tumblr' ); ?>" value="<?php echo $instance['tumblr']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Buzz URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'buzz' ); ?>"><?php _e('Buzz URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'buzz' ); ?>" name="<?php echo $this->get_field_name( 'buzz' ); ?>" value="<?php echo $instance['buzz']; ?>" style="width:85%;" />
-		</p>
-		
-				
-		<!-- Vimeo URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'vimeo' ); ?>"><?php _e('Vimeo URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'vimeo' ); ?>" name="<?php echo $this->get_field_name( 'vimeo' ); ?>" value="<?php echo $instance['vimeo']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Blogger URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'blogger' ); ?>"><?php _e('Blogger URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'blogger' ); ?>" name="<?php echo $this->get_field_name( 'blogger' ); ?>" value="<?php echo $instance['blogger']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Wordpress URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'wordpress' ); ?>"><?php _e('Wordpress(Gravatar) URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'wordpress' ); ?>" name="<?php echo $this->get_field_name( 'wordpress' ); ?>" value="<?php echo $instance['wordpress']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Yelp URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'yelp' ); ?>"><?php _e('Yelp URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'yelp' ); ?>" name="<?php echo $this->get_field_name( 'yelp' ); ?>" value="<?php echo $instance['yelp']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Last.fm URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'lastfm' ); ?>"><?php _e('Last.fm URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'lastfm' ); ?>" name="<?php echo $this->get_field_name( 'lastfm' ); ?>" value="<?php echo $instance['lastfm']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Foursquare URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'foursquare' ); ?>"><?php _e('Foursquare URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'foursquare' ); ?>" name="<?php echo $this->get_field_name( 'foursquare' ); ?>" value="<?php echo $instance['foursquare']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Meetup URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'meetup' ); ?>"><?php _e('Meetup URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'meetup' ); ?>" name="<?php echo $this->get_field_name( 'meetup' ); ?>" value="<?php echo $instance['meetup']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Tungle.me URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'tungle' ); ?>"><?php _e('Tungle.me URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'tungle' ); ?>" name="<?php echo $this->get_field_name( 'tungle' ); ?>" value="<?php echo $instance['tungle']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- PlanCast URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'plancast' ); ?>"><?php _e('PlanCast URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'plancast' ); ?>" name="<?php echo $this->get_field_name( 'plancast' ); ?>" value="<?php echo $instance['plancast']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- SlideShare URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'slideshare' ); ?>"><?php _e('SlideShare URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'slideshare' ); ?>" name="<?php echo $this->get_field_name( 'slideshare' ); ?>" value="<?php echo $instance['slideshare']; ?>" style="width:85%;" />
-		</p>
-		</div>
-		<div style="width: 48%; float: right; border-left: 1px solid #000; padding-left: 20px;">
-		<!-- DeviantArt URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'deviantart' ); ?>"><?php _e('DeviantArt URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'deviantart' ); ?>" name="<?php echo $this->get_field_name( 'deviantart' ); ?>" value="<?php echo $instance['deviantart']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Live365 URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'live365' ); ?>"><?php _e('Live365 URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'live365' ); ?>" name="<?php echo $this->get_field_name( 'live365' ); ?>" value="<?php echo $instance['live365']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Digital Tunes URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'digitaltunes' ); ?>"><?php _e('Digital Tunes URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'digitaltunes' ); ?>" name="<?php echo $this->get_field_name( 'digitaltunes' ); ?>" value="<?php echo $instance['digitaltunes']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- SoundCloud URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'soundcloud' ); ?>"><?php _e('Soundcloud URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'soundcloud' ); ?>" name="<?php echo $this->get_field_name( 'soundcloud' ); ?>" value="<?php echo $instance['soundcloud']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Etsy URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'etsy' ); ?>"><?php _e('Etsy URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'etsy' ); ?>" name="<?php echo $this->get_field_name( 'etsy' ); ?>" value="<?php echo $instance['etsy']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Better Business Bureau URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'bbb' ); ?>"><?php _e('Better Business Bureau URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'bbb' ); ?>" name="<?php echo $this->get_field_name( 'bbb' ); ?>" value="<?php echo $instance['bbb']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Merchant Circle URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'merchantcircle' ); ?>"><?php _e('Merchant Circle URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'merchantcircle' ); ?>" name="<?php echo $this->get_field_name( 'merchantcircle' ); ?>" value="<?php echo $instance['merchantcircle']; ?>" style="width:85%;" />
-		</p>
-		<p><em>Here you can input 6 custom icons. Make sure you input FULL urls to the icon (including http://). The images will resize both width and height to the icon size chosen.</em></p>
-		<!-- Custom Service 1: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'custom1name' ); ?>"><?php _e('Custom Service 1 Name:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom1name' ); ?>" name="<?php echo $this->get_field_name( 'custom1name' ); ?>" value="<?php echo $instance['custom1name']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom1icon' ); ?>"><?php _e('Custom Service 1 Icon URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom1icon' ); ?>" name="<?php echo $this->get_field_name( 'custom1icon' ); ?>" value="<?php echo $instance['custom1icon']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom1url' ); ?>"><?php _e('Custom Service 1 Profile URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom1url' ); ?>" name="<?php echo $this->get_field_name( 'custom1url' ); ?>" value="<?php echo $instance['custom1url']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Custom Service 2: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'custom2name' ); ?>"><?php _e('Custom Service 2 Name:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom2name' ); ?>" name="<?php echo $this->get_field_name( 'custom2name' ); ?>" value="<?php echo $instance['custom2name']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom2icon' ); ?>"><?php _e('Custom Service 2 Icon URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom2icon' ); ?>" name="<?php echo $this->get_field_name( 'custom2icon' ); ?>" value="<?php echo $instance['custom2icon']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom2url' ); ?>"><?php _e('Custom Service 2 Profile URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom2url' ); ?>" name="<?php echo $this->get_field_name( 'custom2url' ); ?>" value="<?php echo $instance['custom2url']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Custom Service 3: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'custom3name' ); ?>"><?php _e('Custom Service 3 Name:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom3name' ); ?>" name="<?php echo $this->get_field_name( 'custom3name' ); ?>" value="<?php echo $instance['custom3name']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom3icon' ); ?>"><?php _e('Custom Service 3 Icon URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom3icon' ); ?>" name="<?php echo $this->get_field_name( 'custom3icon' ); ?>" value="<?php echo $instance['custom3icon']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom3url' ); ?>"><?php _e('Custom Service 3 Profile URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom3url' ); ?>" name="<?php echo $this->get_field_name( 'custom3url' ); ?>" value="<?php echo $instance['custom3url']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Custom Service 4: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'custom4name' ); ?>"><?php _e('Custom Service 4 Name:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom4name' ); ?>" name="<?php echo $this->get_field_name( 'custom4name' ); ?>" value="<?php echo $instance['custom4name']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom4icon' ); ?>"><?php _e('Custom Service 4 Icon URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom4icon' ); ?>" name="<?php echo $this->get_field_name( 'custom4icon' ); ?>" value="<?php echo $instance['custom4icon']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom4url' ); ?>"><?php _e('Custom Service 4 Profile URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom4url' ); ?>" name="<?php echo $this->get_field_name( 'custom4url' ); ?>" value="<?php echo $instance['custom4url']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Custom Service 5: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'custom5name' ); ?>"><?php _e('Custom Service 5 Name:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom5name' ); ?>" name="<?php echo $this->get_field_name( 'custom5name' ); ?>" value="<?php echo $instance['custom5name']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom5icon' ); ?>"><?php _e('Custom Service 5 Icon URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom5icon' ); ?>" name="<?php echo $this->get_field_name( 'custom5icon' ); ?>" value="<?php echo $instance['custom5icon']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom5url' ); ?>"><?php _e('Custom Service 5 Profile URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom5url' ); ?>" name="<?php echo $this->get_field_name( 'custom5url' ); ?>" value="<?php echo $instance['custom5url']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- Custom Service 6: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'custom6name' ); ?>"><?php _e('Custom Service 6 Name:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom6name' ); ?>" name="<?php echo $this->get_field_name( 'custom6name' ); ?>" value="<?php echo $instance['custom6name']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom6icon' ); ?>"><?php _e('Custom Service 6 Icon URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom6icon' ); ?>" name="<?php echo $this->get_field_name( 'custom6icon' ); ?>" value="<?php echo $instance['custom6icon']; ?>" style="width:85%;" />
-			<label for="<?php echo $this->get_field_id( 'custom6url' ); ?>"><?php _e('Custom Service 6 Profile URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'custom6url' ); ?>" name="<?php echo $this->get_field_name( 'custom6url' ); ?>" value="<?php echo $instance['custom6url']; ?>" style="width:85%;" />
-		</p>
-		
-		<!-- RSS URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'rss_url' ); ?>"><?php _e('RSS URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'rss_url' ); ?>" name="<?php echo $this->get_field_name( 'rss_url' ); ?>" value="<?php echo $instance['rss_url']; ?>" style="width:85%;" />
-		</p>
-		
-		
-		<!-- Subscribe URL: Text Input -->
-		<p>
-			<label for="<?php echo $this->get_field_id( 'subscribe' ); ?>"><?php _e('E-mail URL:', 'smw'); ?></label>
-			<input id="<?php echo $this->get_field_id( 'subscribe' ); ?>" name="<?php echo $this->get_field_name( 'subscribe' ); ?>" value="<?php echo $instance['subscribe'] ?>" style="width:85%;" />
-		</p>
-		
-	 <!-- Choose Icon Size: Dropdown -->
-	
-		<p>
-			<label for="<?php echo $this->get_field_id( 'icon_size' ); ?>"><?php _e('Icon Size', 'smw'); ?></label>
-			<select id="<?php echo $this->get_field_id( 'icon_size' ); ?>" name="<?php echo $this->get_field_name( 'icon_size' ); ?>">
+			<label for="<?php echo esc_attr($this->get_field_id( 'icon_size' )); ?>"><?php esc_html_e('Icon Size', 'smw'); ?></label>
+			<span style="float: right;<?php if(in_array($instance['icon_size'], array('16', '24', '32', '64', 'default'))) : ?> display: none;<?php endif; ?>">
+				<input type="text" class="small-text" style="width: 30px;" name="" value="<?php echo esc_attr($instance['icon_size']); ?>" onkeyup="jQuery(this).parent().siblings('input:hidden').val(jQuery(this).val());">px
+			</span>
+			<select style="float:right;" onchange="if (jQuery(this).find('option:selected').val() == '') { jQuery(this).prev('span').show(); } else { jQuery(this).prev('span').hide(); jQuery(this).next('input:hidden').val(jQuery(this).find('option:selected').val()); }">
 			<option value="16" <?php if($instance['icon_size'] == '16') { echo 'selected'; } ?>>16px</option>
-			<option value="default" <?php if($instance['icon_size'] == 'default') { echo 'selected'; } ?>>Default (32px)</option>
+			<option value="24" <?php if($instance['icon_size'] == '24') { echo 'selected'; } ?>>24px</option>
+			<option value="32" <?php if($instance['icon_size'] == '32' || $instance['icon_size'] == 'default') { echo 'selected'; } ?>>Default (32px)</option>
 			<option value="64" <?php if($instance['icon_size'] == '64') { echo 'selected'; } ?>>64px</option>
+			<option value="" <?php if(!in_array($instance['icon_size'], array('16', '24', '32', '64', 'default'))) { echo 'selected'; } ?>>Custom</option>
 			</select>
+			<input type="hidden" name="<?php echo esc_attr($this->get_field_name( 'icon_size' )); ?>" value="<?php echo esc_attr($instance['icon_size']); ?>">
 		</p>
+		<div class="clear"></div>
 		
-	<!-- Choose Icon Pack: Dropdown -->
+		<!-- Choose Icon Pack: Dropdown -->
 		<p>
-			<label for="<?php echo $this->get_field_id( 'icon_pack' ); ?>"><?php _e('Icon Pack', 'smw'); ?></label>
-			<select id="<?php echo $this->get_field_id( 'icon_pack' ); ?>" name="<?php echo $this->get_field_name( 'icon_pack' ); ?>">
+			<label for="<?php echo esc_attr($this->get_field_id( 'icon_pack' )); ?>"><?php esc_html_e('Icon Pack', 'smw'); ?></label>
+			<select id="<?php echo esc_attr($this->get_field_id( 'icon_pack' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'icon_pack' )); ?>" style="float:right;">
 			<option value="cutout" <?php if($instance['icon_pack'] == 'cutout') { echo 'selected'; } ?>>Cutout Icons</option>
 			<option value="heart" <?php if($instance['icon_pack'] == 'heart') { echo 'selected'; } ?>>Heart Icons</option>
 			<option value="default" <?php if($instance['icon_pack'] == 'default') { echo 'selected'; } ?>>Default Icons (Web2.0)</option>
@@ -932,22 +684,24 @@ class Social_Widget extends WP_Widget {
 			<option value="custom" <?php if($instance['icon_pack'] == 'custom') { echo 'selected'; } ?>>Custom Icons</option>
 			</select>
 		</p>
+		<div class="clear"></div>
 		
-	<!-- Type of Animation: Dropdown -->
+		<!-- Type of Animation: Dropdown -->
 		<p>
-			<label for="<?php echo $this->get_field_id( 'animation' ); ?>"><?php _e('Type of Animation', 'smw'); ?></label>
-			<select id="<?php echo $this->get_field_id( 'animation' ); ?>" name="<?php echo $this->get_field_name( 'animation' ); ?>">
+			<label for="<?php echo esc_attr($this->get_field_id( 'animation' )); ?>"><?php esc_html_e('Type of Animation', 'smw'); ?></label>
+			<select id="<?php echo esc_attr($this->get_field_id( 'animation' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'animation' )); ?>" style="float:right;">
 			<option value="fade" <?php if($instance['animation'] == 'fade') { echo 'selected'; } ?>>Fade In</option>
 			<option value="scale" <?php if($instance['animation'] == 'scale') { echo 'selected'; } ?>>Scale</option>
 			<option value="bounce" <?php if($instance['animation'] == 'bounce') { echo 'selected'; } ?>>Bounce</option>
 			<option value="combo" <?php if($instance['animation'] == 'combo') { echo 'selected'; } ?>>Combo</option>
 			</select>
 		</p>
+		<div class="clear"></div>
 		
-	<!--Starting Icon Opacity: Dropdown -->
+		<!--Starting Icon Opacity: Dropdown -->
 		<p>
-			<label for="<?php echo $this->get_field_id( 'icon_opacity' ); ?>"><?php _e('Default Icon Opacity', 'smw'); ?></label>
-			<select id="<?php echo $this->get_field_id( 'icon_opacity' ); ?>" name="<?php echo $this->get_field_name( 'icon_opacity' ); ?>">
+			<label for="<?php echo esc_attr($this->get_field_id( 'icon_opacity' )); ?>"><?php esc_html_e('Default Icon Opacity', 'smw'); ?></label>
+			<select id="<?php echo esc_attr($this->get_field_id( 'icon_opacity' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'icon_opacity' )); ?>" style="float:right;">
 			<option value="0.5" <?php if($instance['icon_opacity'] == '0.5') { echo 'selected'; } ?>>50%</option>
 			<option value="0.6" <?php if($instance['icon_opacity'] == '0.6') { echo 'selected'; } ?>>60%</option>
 			<option value="0.7" <?php if($instance['icon_opacity'] == '0.7') { echo 'selected'; } ?>>70%</option>
@@ -957,48 +711,390 @@ class Social_Widget extends WP_Widget {
 			</select>
 			<span style="color: #999;"><em>Only applies to Fade and Combo animations</em></span>
 		</p>
-	
+		<div class="clear"></div>
 	
 		<!-- No Follow On or Off: Dropdown -->
 		<p>
-			<label for="<?php echo $this->get_field_id( 'nofollow' ); ?>"><?php _e('Use rel="nofollow" for links', 'smw'); ?></label>
-			<select id="<?php echo $this->get_field_id( 'nofollow' ); ?>" name="<?php echo $this->get_field_name( 'nofollow' ); ?>">
+			<label for="<?php echo esc_attr($this->get_field_id( 'nofollow' )); ?>"><?php esc_html_e('Use rel="nofollow" for links', 'smw'); ?></label>
+			<select id="<?php echo esc_attr($this->get_field_id( 'nofollow' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'nofollow' )); ?>" style="float:right;">
 			<option value="on" <?php if($instance['nofollow'] == 'on') { echo 'selected'; } ?>>On</option>
 			<option value="off" <?php if($instance['nofollow'] == 'off') { echo 'selected'; } ?>>Off</option>
 			</select>
 		</p>
-		
+		<div class="clear"></div>
 		
 		<!-- Open in new tab: Dropdown -->
 		<p>
-			<label for="<?php echo $this->get_field_id( 'newtab' ); ?>"><?php _e('Open in new tab?', 'smw'); ?></label>
-			<select id="<?php echo $this->get_field_id( 'newtab' ); ?>" name="<?php echo $this->get_field_name( 'newtab' ); ?>">
+			<label for="<?php echo esc_attr($this->get_field_id( 'newtab' )); ?>"><?php esc_html_e('Open in new tab?', 'smw'); ?></label>
+			<select id="<?php echo esc_attr($this->get_field_id( 'newtab' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'newtab' )); ?>" style="float:right;">
 			<option value="yes" <?php if($instance['newtab'] == 'yes') { echo 'selected'; } ?>>Yes</option>
 			<option value="no" <?php if($instance['newtab'] == 'no') { echo 'selected'; } ?>>No</option>
 			</select>
 		</p>
+		<div class="clear"></div>
 		
 		<!-- Alignment: Dropdown -->
 		<p>
-			<label for="<?php echo $this->get_field_id( 'alignment' ); ?>"><?php _e('Icon Alignment', 'smw'); ?></label>
-			<select id="<?php echo $this->get_field_id( 'alignment' ); ?>" name="<?php echo $this->get_field_name( 'alignment' ); ?>">
+			<label for="<?php echo esc_attr($this->get_field_id( 'alignment' )); ?>"><?php esc_html_e('Icon Alignment', 'smw'); ?></label>
+			<select id="<?php echo esc_attr($this->get_field_id( 'alignment' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'alignment' )); ?>" style="float:right;">
 			<option value="left" <?php if($instance['alignment'] == 'left') { echo 'selected'; } ?>>Left</option>
 			<option value="centered" <?php if($instance['alignment'] == 'centered') { echo 'selected'; } ?>>Centered</option>
 			<option value="right" <?php if($instance['alignment'] == 'right') { echo 'selected'; } ?>>Right</option>
 			</select>
 		</p>
+		<div class="clear"></div>
+		
+		<?php /*
+		<!-- Display titles: Dropdown -->
+		<p>
+			<label for="<?php echo $this->get_field_id( 'display_titles' ); ?>"><?php _e('Display Titles', 'smw'); ?></label>
+			<select id="<?php echo $this->get_field_id( 'display_titles' ); ?>" name="<?php echo $this->get_field_name( 'display_titles' ); ?>" style="float:right;">
+			<option value="no" <?php if($instance['display_titles'] == 'no') { echo 'selected'; } ?>>No</option>
+			<option value="left" <?php if($instance['display_titles'] == 'left') { echo 'selected'; } ?>>Left to the icon</option>
+			<option value="right" <?php if($instance['display_titles'] == 'right') { echo 'selected'; } ?>>Right to the icon</option>
+			<option value="above" <?php if($instance['display_titles'] == 'above') { echo 'selected'; } ?>>Above the icon</option>
+			<option value="below" <?php if($instance['display_titles'] == 'below') { echo 'selected'; } ?>>Below the icon</option>
+			</select>
+		</p>
+		<div class="clear"></div>
+		*/ ?>
+		
+		<!-- Icons per row: Dropdown -->
+		<p>
+			<label for="<?php echo esc_attr($this->get_field_id( 'icons_per_row' )); ?>"><?php esc_html_e('Icons per row', 'smw'); ?></label>
+			<select id="<?php echo esc_attr($this->get_field_id( 'icons_per_row' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'icons_per_row' )); ?>" style="float:right;">
+			<option value="auto" <?php if($instance['icons_per_row'] == 'auto') { echo 'selected'; } ?>>Auto</option>
+			<option value="one" <?php if($instance['icons_per_row'] == 'one') { echo 'selected'; } ?>>1</option>
+			</select>
+		</p>
+		<div class="clear"></div>
+		<div>
+                  <small>Icons will appear in the same order they are arranged here. You can reorder icons with mouse.</small>
+                  <ol class="media-icons-sortable" style="margin: 0 0 0 10px;">
+                    <?php 
+                        $fname = $this->get_field_name( 'slugtargets' );
+                        $tname = $this->get_field_name( 'slugtitles' );
+                        $aname = $this->get_field_name( 'slugalts' );
+                        $oname = $this->get_field_name( 'slugorder' );
+                        $blocks = array();
+                        $cnt=0;
+                        foreach (array_merge($this->networks, $this->networks_end) as $slug => $ndata) :
+                            $href = $instance[$slug];
+                            $img = $this->smw_dir . '/' . $ndata['image'];
+                            if (strlen($href) > 7 && file_exists($img)) :
+                                ob_start(); 
+                                ?>
+                                <li class="sort-item" style="clear: both; border-top: 1px solid #dfdfdf; height: 100px; background: #f1f1f1; margin:0; padding:0;"> 
+                                    <img width="24" height="24" style="float: left; padding: 25px 0px; cursor: move;" src="<?php echo esc_attr($this->smw_path . '/' . $ndata['image']); ?>" />
+                                    <input name="<?php echo esc_attr("{$oname}[]"); ?>" value="<?php echo esc_attr($slug); ?>" type="hidden" />
+                                    <table style="float: right">
+                                        <tr>
+                                            <td>Title</td>
+                                            <td><input name="<?php echo esc_attr("{$tname}[$slug]"); ?>" value="<?php echo esc_attr($instance['slugtitles'][$slug]); ?>" type="text" /></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Alt</td>
+                                            <td><input name="<?php echo esc_attr("{$aname}[$slug]"); ?>" value="<?php echo esc_attr($instance['slugalts'][$slug]); ?>" type="text" /></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Target</td>
+                                            <?php $targ = @$instance['slugtargets'][$slug]; ?>
+                                            <td><select name="<?php echo esc_attr("{$fname}[$slug]"); ?>">
+                                                <option value="" <?php selected("", $targ); ?>>Default</option>
+                                                <option value="_blank" <?php selected("_blank", $targ); ?>>New Tab/Window</option>
+                                                <option value="_self" <?php selected("_self", $targ); ?>>Same Tab/Window</option>
+                                            </select></td>
+                                        </tr>
+                                    </table>
+                                </li>
+                                <?php
+                                $blocks[$slug] = ob_get_clean();
+                            endif;
+                        endforeach; 
+                        foreach( (array) @$instance['slugorder'] as $slug ) echo $blocks[$slug];
+                        foreach( $blocks as $slug => $html ) if ( ! in_array($slug, (array) @$instance['slugorder']) ) echo $html;
+                    ?>
+                </ol>
+            </div>	
+		</div>
+
+		
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Social Networking</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('facebook', 'googleplus', 'twitter', 'myspace', 'orkut', 'hyves', 'linkedin', 'asmallworld', 'foursquare', 'meetup', 'aboutme', 'skyrock', 'goodreads', 'github', 'vk') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+		
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Images and Video</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('flickr', 'picasa', 'instagram', 'pinterest', 'deviantart', 'youtube', 'hulu', 'ustream', 'vimeo', 'flixster', 'imdb') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Gaming</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('steam') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Chatting</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('skype', 'talk') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+		
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Social News & Feeds</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('digg', 'reddit', 'delicious', 'stumble', 'buzz', 'friendfeed', 'rss_url', 'slashdot', 'subscribe') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+		
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Blogging</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('tumblr', 'blogger', 'wordpress') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+		
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Business/Reviewing & Sharing</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('yelp', 'slideshare', 'bbb', 'merchantcircle', 'etsy', 'ebay') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+		
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Music & Audio</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('lastfm', 'pandora', 'itunes', 'live365', 'digitaltunes', 'soundcloud', 'bandcamp') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+		
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Scheduling</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('plancast') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+		
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Portfolio</strong></a></p>
+
+		<div style="display: none;">
+		<?php foreach (array('cuttingsme') as $slug) : ?>
+		<p>
+			<label><strong><?php esc_html_e((isset($this->networks[$slug]) ? $this->networks[$slug]['title'] : $this->networks_end[$slug]['title']).' URL:', 'smw'); ?></strong></label>
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug); ?>"><?php _e('URL:', 'smw'); ?></label>
+			*/ ?>
+			<input id="<?php echo esc_attr($this->get_field_id( $slug )); ?>" name="<?php echo esc_attr($this->get_field_name( $slug )); ?>" value="<?php echo !empty($instance[$slug]) ? esc_attr($instance[$slug]) : 'http://'; ?>" class="widefat" type="text" />
+			<?php /*
+			<div class="clear"></div>
+			<label for="<?php echo $this->get_field_id( $slug.'_title' ); ?>"><?php _e('Title:', 'smw'); ?></label>
+			<input id="<?php echo $this->get_field_id( $slug.'_title' ); ?>" name="<?php echo $this->get_field_name( $slug.'_title' ); ?>" value="<?php echo $instance[$slug.'_title']; ?>" class="alignright" type="text" size="30" />
+			<div class="clear"></div>
+			*/?>
+		</p>
+		<?php endforeach; ?>
+		</div>
+
+
+		<p><a href="javascript:;" onclick="jQuery(this).parent().next('div').slideToggle();" style="background: url('images/arrows.png') no-repeat; padding-left: 15px;"><strong>Custom Services</strong></a></p>
+
+		<div style="display: none;">
+		<p><em>Here you can input <?php echo esc_html($this->custom_count); ?> custom icons. Make sure you input FULL urls to the icon (including http://). The images will resize both width and height to the icon size chosen.</em><br />	
+		</p>
+		<!-- Custom Service 1: Text Input -->
+		
+		<?php for ($i = 1; $i <= $this->custom_count; $i++) : ?>
+		<p>
+			<label for="<?php echo esc_attr($this->get_field_id( 'custom'.$i.'name' )); ?>"><?php esc_html_e('Custom Service '.$i.' Name:', 'smw'); ?></label>
+			<input id="<?php echo esc_attr($this->get_field_id( 'custom'.$i.'name' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'custom'.$i.'name' )); ?>" value="<?php echo esc_attr($instance['custom'.$i.'name']); ?>" class="widefat" type="text" />
+			<br>
+			<label for="<?php echo esc_attr($this->get_field_id( 'custom'.$i.'icon' )); ?>"><?php esc_html_e('Custom Service '.$i.' Icon URL:', 'smw'); ?></label>
+			<input id="<?php echo esc_attr($this->get_field_id( 'custom'.$i.'icon' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'custom'.$i.'icon' )); ?>" value="<?php echo esc_attr($instance['custom'.$i.'icon']); ?>" class="widefat" type="text" />
+			<br>
+			<label for="<?php echo esc_attr($this->get_field_id( 'custom'.$i.'url' )); ?>"><?php esc_html_e('Custom Service '.$i.' Profile URL:', 'smw'); ?></label>
+			<input id="<?php echo esc_attr($this->get_field_id( 'custom'.$i.'url' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'custom'.$i.'url' )); ?>" value="<?php echo esc_attr($instance['custom'.$i.'url']); ?>" class="widefat" type="text" />
+		</p>
+		<?php endfor; ?>
 		
 		</div>
-		<div style="clear: both;"></div>
-		<!-- Donate -->
-		<p style="color: #999;"><em>This plugin takes up a great deal of my free time, and I don't get paid for any of the time I put into making fixes and adding features. If you can, please donate. Any contribution will help keep Social Media Widget up-to-date.</em></p>
-		<p style="text-align: center;">
-		<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=GSE2LMBPYVMEA" <?php echo $newtab; ?>>
-		<img src="https://www.paypal.com/en_US/i/btn/btn_donateCC_LG.gif"  alt="" /></a>
+
+		<p><em>If you selected "Custom Icon Pack" in 'General Settings', input the URL and path to those icons in the following boxes. See the README.txt for more information on how to use this.</em><br />
 		</p>
-
+	
+	<!-- Custom Icon Pack URL: Text Input -->
+		<p>
+			<label for="<?php echo esc_attr($this->get_field_id( 'customiconsurl' )); ?>"><?php esc_html_e('Custom Icons URL:', 'smw'); ?></label>
+			<input id="<?php echo esc_attr($this->get_field_id( 'customiconsurl' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'customiconsurl' )); ?>" value="<?php echo esc_attr($instance['customiconsurl']); ?>" class="widefat" type="text" />
+		</p>
 		
-
+	<!-- Custom Icon Pack Path: Text Input -->
+		<p>
+			<label for="<?php echo esc_attr($this->get_field_id( 'customiconspath' )); ?>"><?php esc_html_e('Custom Icons Path:', 'smw'); ?></label>
+			<input id="<?php echo esc_attr($this->get_field_id( 'customiconspath' )); ?>" name="<?php echo esc_attr($this->get_field_name( 'customiconspath' )); ?>" value="<?php echo esc_attr($instance['customiconspath']); ?>" class="widefat" type="text" />
+		</p>
+		</div>
+		<script type="text/javascript">
+			jQuery(function($){
+				$('ol.media-icons-sortable').sortable({
+					forcePlaceholderSize: true,
+				    start: function(e, ui){
+    				    ui.placeholder.height(ui.item.height());
+    				}
+				});
+			});
+		</script>
+		<div style="clear: both;"></div>
+		<!-- Promo -->
+		<br />
+		<?php add_thickbox(); ?>
+		<p style="font-weight:bold;">
+			Looking for more sharing tools?<br />
+			<a href="<?php echo esc_url(admin_url('plugin-install.php?tab=plugin-information&plugin=sumome&TB_iframe=true&width=743&height=500')); ?>" class="thickbox">Checkout our SumoMe plugin!</a>
+		</p>
+		
 	<?php
 	}
 }
@@ -1006,7 +1102,75 @@ class Social_Widget extends WP_Widget {
 /* Add scripts to header */
 add_action('wp_head', 'Social_Widget_Scripts');
 
-
 /* Load the widget */
 add_action( 'widgets_init', 'socialwidget_load_widgets' );
-?>
+
+add_option('socialwidget_global_notification', 1);
+
+function socialwidget_settings_page() {
+	include(plugin_dir_path( __FILE__ ).'/settings.php');
+}
+
+function socialwidget_plugins_page() {
+	include(plugin_dir_path( __FILE__ ).'/other_plugins.php');
+}
+
+ function smw_filter_plugin_actions($links, $file) {
+    $settings_link = '<a href="admin.php?page=social-media-widget">' . __('Settings') . '</a>';
+    array_unshift( $links, $settings_link );
+
+    return $links;
+  }
+
+  function smw_other_tools_page() {
+    include(plugin_dir_path( __FILE__ ).'/other_tools.php');
+  }
+
+
+function socialwidget_top_level_menu() {
+	$socialWidget = new Social_Widget();
+	add_menu_page( 'Social Media Widget', 'Social Media Widget', 'manage_options', 'social-media-widget', 'socialwidget_settings_page', 'dashicons-share');
+	//add_submenu_page( 'social-media-widget', 'Other Plugins', 'Other Plugins', 'manage_options', 'social-media-widget-other-plugins', 'socialwidget_other_plugins_page');
+
+    add_submenu_page( 'social-media-widget', 'Other Tools', 'Other Tools', 'manage_options', 'social-media-widget-plugin-other-tools', 'smw_other_tools_page');
+
+    add_submenu_page(
+        'social-media-widget',
+        'Appsumo',
+        '<span class="social-media-widget-sidebar-appsumo-link"><span class="dashicons dashicons-star-filled" style="font-size: 17px"></span> AppSumo</span>',
+        'manage_options',
+        'smw_go_appsumo_pro',
+        array($socialWidget,'smw_handle_external_redirects')
+      );
+
+    add_filter( 'plugin_action_links_' . plugin_basename(__FILE__),'smw_filter_plugin_actions', 10, 2 );
+
+}
+
+add_action( 'admin_menu', 'socialwidget_top_level_menu' );
+
+function socialwidget_global_notice() {
+	if (in_array(substr(basename($_SERVER['REQUEST_URI']), 0, 11), array('plugins.php', 'index.php')) && get_option('socialwidget_global_notification') == 1) {
+		?>
+			<style type="text/css">
+				#socialwidget_global_notification a.button:active {vertical-align:baseline;}
+			</style>
+			<div class="updated" id="socialwidget_global_notification" style="border:3px solid #317A96;position:relative;background:##3c9cc2;background-color:#3c9cc2;color:#ffffff;height:70px;">
+				<a class="notice-dismiss" href="<?php echo esc_url(admin_url('admin.php?page=social-media-widget&socialwidget_global_notification=0')); ?>" style="right:165px;top:0;"></a>
+				<a href="<?php echo esc_attr(admin_url('admin.php?page=social-media-widget&socialwidget_global_notification=0')); ?>" style="position:absolute;top:9px;right:15px;color:#ffffff;">Dismiss and go to settings</a>
+				<p style="font-size:16px;line-height:50px;">
+					<?php esc_html_e('Looking for more sharing tools?'); ?> &nbsp;<a style="background-color: #6267BE;border-color: #3C3F76;" href="<?php echo esc_url(admin_url('plugin-install.php?tab=plugin-information&plugin=sumome&TB_iframe=true&width=743&height=500')); ?>" class="thickbox button button-primary">Get SumoMe WordPress Plugin</a>
+				</p>
+	        </div>
+		<?php
+	}
+}
+//add_action( 'admin_notices', 'socialwidget_global_notice' );
+
+
+function socialwidget_deactivate() {
+	delete_option('socialwidget_global_notification');
+}
+
+register_deactivation_hook( __FILE__, 'socialwidget_deactivate' );
+
